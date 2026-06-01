@@ -1,0 +1,154 @@
+/**
+
+@file mutex
+
+Cross-platform (user space & Linux kernel) mutex for C++.
+
+@ingroup mulStd
+
+*/
+
+#ifndef MUL_STD_LINUX_KERNEL_MUTEX_
+#define MUL_STD_LINUX_KERNEL_MUTEX_
+
+#include "_config.h"
+
+struct mutex;
+
+extern "C" {
+void real_mutex_init(struct mutex *mtx);
+void real_mutex_destroy(struct mutex *mtx);
+void mutex_lock(struct mutex *mtx);
+void mutex_unlock(struct mutex *mtx);
+// Returns 1 if the mutex has been acquired successfully, and 0 on contention.
+extern int mutex_trylock(struct mutex *lock);
+}
+
+namespace std {
+
+/// C++11 std::mutex class for Linux kernel.
+class mutex {
+public:
+	typedef void* native_handle_type;
+
+	mutex() noexcept { real_mutex_init((::mutex*)mtxData_); }
+
+	~mutex() { real_mutex_destroy((::mutex*)mtxData_); }
+
+	// Non-copyable, non-movable
+	mutex(const mutex&) = delete;
+	mutex& operator=(const mutex&) = delete;
+	mutex(mutex&&) = delete;
+	mutex& operator=(mutex&&) = delete;
+
+	/// Locks mutex, blocks if the mutex is not available.
+	void lock() { mutex_lock((struct ::mutex*)mtxData_); }
+
+	/// Unlocks mutex.
+	void unlock() { mutex_unlock((struct ::mutex*)mtxData_); }
+
+	/// Tries to lock mutex, returns immediately.
+	/// @return true if lock acquisition is successful, false otherwise.
+	bool try_lock() { return mutex_trylock((struct ::mutex*)mtxData_); }
+
+	native_handle_type native_handle() { return (void*)mtxData_; }
+
+private:
+	alignas(LNX_KNL_ALIGN) char mtxData_[LNX_KNL_MTX_SZ];
+};
+
+/// C++11 std::lock_guard RAII wrapper.
+template<class Mtx_t>
+class lock_guard {
+public:
+	typedef Mtx_t mutex_type;
+
+	explicit lock_guard(mutex_type& mtx) : mtx_(mtx) { mtx_.lock(); }
+
+	~lock_guard() { mtx_.unlock(); }
+
+	// Non-copyable, non-movable
+	lock_guard(const lock_guard&) = delete;
+	lock_guard& operator=(const lock_guard&) = delete;
+
+private:
+	mutex_type& mtx_;  // Reference, not copy!
+};
+
+/// C++11 std::unique_lock with deferred/try locking support.
+template<class Mtx_t>
+class unique_lock {
+public:
+	typedef Mtx_t mutex_type;
+
+	unique_lock() noexcept : mtx_(nullptr), owns_(false) {}
+
+	explicit unique_lock(mutex_type& mtx) : mtx_(&mtx), owns_(false) {
+		mtx_->lock();
+		owns_ = true;
+	}
+
+	~unique_lock() {
+		if (owns_) {
+			mtx_->unlock();
+		}
+	}
+
+	// Non-copyable
+	unique_lock(const unique_lock&) = delete;
+	unique_lock& operator=(const unique_lock&) = delete;
+
+	// Movable
+	unique_lock(unique_lock&& other) noexcept
+		: mtx_(other.mtx_), owns_(other.owns_) {
+		other.mtx_ = nullptr;
+		other.owns_ = false;
+	}
+
+	unique_lock& operator=(unique_lock&& other) noexcept {
+		if (this != &other) {
+			if (owns_) {
+				mtx_->unlock();
+			}
+			mtx_ = other.mtx_;
+			owns_ = other.owns_;
+			other.mtx_ = nullptr;
+			other.owns_ = false;
+		}
+		return *this;
+	}
+
+	void lock() {
+		mtx_->lock();
+		owns_ = true;
+	}
+
+	bool try_lock() {
+		owns_ = mtx_->try_lock();
+		return owns_;
+	}
+
+	void unlock() {
+		mtx_->unlock();
+		owns_ = false;
+	}
+
+	mutex_type* release() noexcept {
+		mutex_type* ret = mtx_;
+		mtx_ = nullptr;
+		owns_ = false;
+		return ret;
+	}
+
+	mutex_type* mutex() const noexcept { return mtx_; }
+	bool owns_lock() const noexcept { return owns_; }
+	explicit operator bool() const noexcept { return owns_; }
+
+private:
+	mutex_type* mtx_;
+	bool owns_;
+};
+
+}  // namespace std
+
+#endif  // MUL_STD_LINUX_KERNEL_MUTEX_

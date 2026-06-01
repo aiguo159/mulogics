@@ -1,0 +1,125 @@
+---
+# clang-format configuration for mul C++ coding conventions
+# Run: clang-format -i <file>
+# Check: clang-format --dry-run --Werror <file>
+#
+# Minimal config - only specify what we care about, let clang-format
+# use sensible defaults for everything else.
+
+Language: Cpp
+
+# Indentation: Use tabs, not spaces
+UseTab: Always
+TabWidth: 4
+IndentWidth: 4
+
+# Continuation indent: 2 tabs for wrapped lines
+# e.g., foo(a, b,
+#               c, d);
+ContinuationIndentWidth: 8
+
+# Line length: 80 characters max
+ColumnLimit: 80
+
+# Braces: K&R style, but functions have brace on new line
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: false
+  AfterClass: false
+  AfterControlStatement: Never
+  AfterEnum: false
+  AfterFunction: true
+  AfterNamespace: false
+  AfterStruct: false
+  AfterUnion: false
+  AfterExternBlock: false
+  BeforeCatch: false
+  BeforeElse: false
+  BeforeLambdaBody: false
+  BeforeWhile: false
+  IndentBraces: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: false
+
+# Keep empty functions on single line
+AllowShortFunctionsOnASingleLine: Empty
+
+# Keep short if/else/loops on single line
+# e.g., if (cnt < 0) { return; }
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortBlocksOnASingleLine: Empty
+AllowShortLoopsOnASingleLine: true
+
+# Access modifiers: no extra indentation (public/private/protected at class level)
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+
+# Function arguments: use continuation indent (2 tabs), not align to open paren
+# e.g., void foo(int x, int y,
+#               int z)
+AlignAfterOpenBracket: DontAlign
+BinPackArguments: true
+BinPackParameters: true
+
+# Comments: 2 spaces before same-line // comments
+SpacesBeforeTrailingComments: 2
+
+# Pointers: Attach to type (int* p, not int *p)
+PointerAlignment: Left
+
+# Spaces around binary operators
+BreakBeforeBinaryOperators: None
+SpaceBeforeAssignmentOperators: true
+SpaceAfterLogicalNot: false
+
+# Templates: no space after 'template', always break after template<>
+# e.g., template<class A>
+#       void foo();
+SpaceAfterTemplateKeyword: false
+AlwaysBreakTemplateDeclarations: Yes
+
+# Concepts and requires: keep on same line when possible
+# e.g., template<class T> requires std::is_class_v<T>
+#       concept AllocObserver_c = requires(T t) { ... }
+# When requires is on its own line, indent it
+BreakBeforeConceptDeclarations: Always
+RequiresClausePosition: WithPreceding
+IndentRequiresClause: true
+
+# Operators: keep space before operator name
+# e.g., bool operator ==(const Foo& other)
+SpaceBeforeCpp11BracedList: false
+
+# Preprocessor: Indent with tabs before #
+IndentPPDirectives: BeforeHash
+
+# Include ordering: 3 sections with blank lines between
+# 1. Main header (matches source filename) - priority 0
+# 2. System includes <...> - priority 1
+# 3. Project includes "..." - priority 2
+IncludeBlocks: Regroup
+IncludeIsMainRegex: '(_test|_unit)?$'
+IncludeIsMainSourceRegex: ''
+IncludeCategories:
+  # System includes: <...>
+  - Regex: '^<.*>$'
+    Priority: 1
+    SortPriority: 1
+  # All other includes: "..."
+  - Regex: '^".*"$'
+    Priority: 2
+    SortPriority: 2
+SortIncludes: CaseSensitive
+# Main include gets priority 0 automatically when filename matches
+
+# Don't reflow comments (preserve manual formatting)
+ReflowComments: false
+
+# Allow up to 2 consecutive empty lines
+MaxEmptyLinesToKeep: 2
+
+# Note: clang-format always modifies backslash spacing.
+# Run mul_cpp_lint.py after clang-format to enforce 2-space rule:
+#   clang-format -i file.cpp && python3 bld/tools/mul_cpp_lint.py -i file.cpp
+AlignEscapedNewlines: DontAlign

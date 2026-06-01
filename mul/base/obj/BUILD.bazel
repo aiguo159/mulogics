@@ -1,0 +1,104 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst", "cc_binary_hst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "inspectable_hpp",
+	hdrs = ["inspectable.hpp",],
+	deps = [
+		"//mul/base:annotations_h",
+	],
+)
+
+cc_library(
+	name = "proxy_hpp",
+	hdrs = ["proxy.hpp",],
+)
+
+cc_library(
+	name = "mutable_hpp",
+	hdrs = ["mutable.hpp",],
+	deps = [
+		"//mul/base:annotations_h",
+		"//mul/base:spinlock_hpp",
+	],
+)
+
+cc_library(
+	name = "countable_hpp",
+	hdrs = ["countable.hpp",],
+	deps = [
+		"//mul/base:defs_hpp",
+	],
+)
+
+cc_library(
+	name = "idable_hpp",
+	hdrs = ["idable.hpp",],
+)
+
+cc_library(
+	name = "name_hpp",
+	hdrs = ["name.hpp",],
+)
+
+cc_munit_3t(
+	name = "inspectable_unit",
+	srcs = ["inspectable_unit.cpp"],
+	deps = [
+		":inspectable_hpp",
+	],
+	size = "small",
+)
+
+cc_munit_3t(
+	name = "proxy_unit",
+	srcs = ["proxy_unit.cpp"],
+	deps = [
+		":proxy_hpp",
+	],
+	size = "small",
+)
+
+cc_munit_3t(
+	name = "mutable_unit",
+	srcs = ["mutable_unit.cpp"],
+	deps = [
+		":mutable_hpp",
+	],
+	size = "small",
+)
+
+cc_munit_3t(
+	name = "countable_unit",
+	srcs = ["countable_unit.cpp"],
+	deps = [
+		":countable_hpp",
+	],
+	size = "small",
+)
+
+cc_munit_3t(
+	name = "idable_unit",
+	srcs = ["idable_unit.cpp"],
+	deps = [
+		":idable_hpp",
+	],
+	size = "small",
+)
+
+cc_munit_3t(
+	name = "name_unit",
+	srcs = ["name_unit.cpp"],
+	deps = [
+		":name_hpp",
+	],
+	size = "small",
+)
+
+#cpplint()

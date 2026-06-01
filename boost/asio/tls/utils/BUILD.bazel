@@ -1,0 +1,66 @@
+load("//bld/bazel:cc_defs.bzl",
+	"cc_binary_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_binary_3t(
+	name = "ca_chk_mbt",
+	srcs = [
+		"ca_chk_common.hpp",
+		"ca_chk_common.cpp",
+		"ca_chk_mbt.cpp",
+	],
+	deps = [
+		"//boost/asio:tls_mbedtls",
+		"@mbedtls",
+		"@absl//absl/flags:flag",
+		"@absl//absl/flags:parse",
+		"@absl//absl/flags:usage",
+	],
+)
+
+cc_binary_3t(
+	name = "ca_chk_bsl",
+	srcs = [
+		"ca_chk_common.hpp",
+		"ca_chk_common.cpp",
+		"ca_chk_bsl.cpp",
+	],
+	deps = [
+		"//boost/asio:tls_boringssl",
+		"@boringssl//:ssl",
+		"@absl//absl/flags:flag",
+		"@absl//absl/flags:parse",
+		"@absl//absl/flags:usage",
+	],
+)
+
+cc_binary_3t(
+	name = "ca_list_mbt",
+	srcs = [
+		"ca_list_common.hpp",
+		"ca_list_common.cpp",
+		"ca_list_mbt.cpp",
+	],
+	deps = [
+		"@mbedtls",
+		"@absl//absl/flags:flag",
+		"@absl//absl/flags:parse",
+		"@absl//absl/flags:usage",
+	],
+)
+
+cc_binary_3t(
+	name = "ca_list_bsl",
+	srcs = [
+		"ca_list_common.hpp",
+		"ca_list_common.cpp",
+		"ca_list_bsl.cpp",
+	],
+	deps = [
+		"@boringssl//:ssl",
+		"@absl//absl/flags:flag",
+		"@absl//absl/flags:parse",
+		"@absl//absl/flags:usage",
+	],
+)

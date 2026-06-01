@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_binary(
+	name = "c++20_std_chk",
+	srcs = ["c++20_std_chk.cpp"],
+	tags = ["no-sandbox"],
+)
+
+cc_binary(
+	name = "c++23_std_chk",
+	srcs = ["c++23_std_chk.cpp"],
+	defines = ["SKIP_STACKTRACE_TEST"],  # libstdc++_libbacktrace not available
+	tags = ["no-sandbox"],
+)
+
+cc_binary(
+	name = "platform_c",
+	srcs = ["platform_c.c"],
+	deps = ["//mul/base/xp:plat_info"],
+)
+
+cc_binary(
+	name = "platform",
+	srcs = ["platform.cpp"],
+	deps = ["//mul/base/xp:platform_output"],
+)

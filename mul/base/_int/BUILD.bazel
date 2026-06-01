@@ -1,0 +1,36 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_3t",
+	"cc_munit", "cc_munit_3t", "cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "log",
+	hdrs = ["log.hpp"],
+	deps = ["//mul/base:log_cpp",],
+)
+
+cc_test_3t(
+	name = "log_sanity",
+	srcs = ["log_sanity.cpp",],
+	deps = [
+		"//mul/base:kpp_main_h",
+		"//mul/base:log_cpp",
+		"//mul/base/log:tagger",
+		"//mul/base/log:sync_os",
+		":log",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "log2std",
+	hdrs = ["log2std.hpp"],
+	deps = [
+		"//mul/base/log:tagger",
+		"//mul/base/log:sync_os",
+		":log",
+	],
+)

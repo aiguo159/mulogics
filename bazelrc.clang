@@ -1,0 +1,66 @@
+# =============================================================================
+# Clang-specific Bazel configuration
+# Usage: Point .bazelrc to this file, then use --config=opt or --config=dbg
+# =============================================================================
+
+import %workspace%/bazelrc.common
+
+# Compiler selection
+build --repo_env=CC=clang-21
+build --repo_env=CXX=clang++-21
+
+# Define compiler type for select() in BUILD files
+build --define=compiler=clang
+
+# C++ standard
+build --cxxopt=-std=c++23
+build --host_cxxopt=-std=c++23
+build --conlyopt=-std=c11
+
+# Use libc++ instead of libstdc++ for proper thread safety annotations
+build --cxxopt=-stdlib=libc++
+build --linkopt=-stdlib=libc++
+build --linkopt=-lc++abi
+
+# Thread safety annotations
+build --copt=-D_LIBCPP_ENABLE_THREAD_SAFETY_ANNOTATIONS
+
+# Enable experimental C++20 features (jthread, stop_token)
+build --copt=-D_LIBCPP_ENABLE_EXPERIMENTAL
+
+# Compiler flags
+build --copt=-fPIC
+build --conlyopt=-fms-extensions
+
+# Compiler warnings
+build --copt=-Wall
+build --copt=-Wextra
+build --copt=-Wno-unused-parameter
+build --copt=-Wno-missing-field-initializers
+build --copt=-Wno-unused-command-line-argument
+
+# Enable threading
+build --copt=-pthread
+build --linkopt=-pthread
+
+# Enable colorful output
+build --cxxopt=-fdiagnostics-color=always
+
+# Disable strict include checking for system headers (needed for libc++)
+build --features=-layering_check
+build --features=-parse_headers
+
+# =============================================================================
+# Clang-specific opt/dbg configurations
+# =============================================================================
+
+# Debug build
+build:dbg --copt=-g
+build:dbg --copt=-O0
+build:dbg --copt=-DDEBUG=1
+
+# Optimized build
+build:opt --copt=-O3
+build:opt --copt=-DNDEBUG
+build:opt --copt=-flto=thin
+build:opt --linkopt=-flto=thin

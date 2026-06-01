@@ -1,0 +1,420 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst", "cc_binary_hst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "tag_fn",
+	hdrs = ["tag_fn.h"],
+	srcs = ["tag_fn.c"],
+	deps = [
+		"//mul/base:log_c",
+		"//mul/base:xio_h",
+	],
+)
+
+cc_munit_3t(
+	name = "tag_fn_unit",
+	srcs = ["tag_fn_unit.c"],
+	deps = [
+		":tag_fn",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "logger_printf",
+	hdrs = ["logger_printf.h"],
+	srcs = ["logger_printf.c"],
+	deps = [
+		"//mul/base:log_c",
+	],
+)
+
+cc_binary_3t(
+	name = "logger_printf_sanity",
+	srcs = [
+		"logger_printf_sanity.c",
+		"log_strip_sanity.c",
+	],
+	deps = [
+		"//mul/base:buf_printf",
+		"//mul/base:ku_main_h",
+		"//mul/base:xio_h",
+		":logger_printf",
+		":tag_fn",
+	],
+)
+
+cc_library(
+	name = "logger_fprintf",
+	hdrs = ["logger_fprintf.h"],
+	srcs = ["logger_fprintf.c"],
+	deps = [
+		"//mul/base:log_c",
+	],
+)
+
+cc_binary_3t(
+	name = "logger_fprintf_sanity",
+	srcs = ["logger_fprintf_sanity.c"],
+	deps = [
+		"//mul/base:buf_printf",
+		":logger_fprintf",
+		":tag_fn",
+	],
+)
+
+cc_library(
+	name = "async_fprintf",
+	hdrs = ["async_fprintf.h"],
+	srcs = ["async_fprintf.c"],
+	deps = [
+		"//mul/base:defs_h",
+		"//mul/base:list",
+		"//mul/base:log_c",
+		"//mul/base:malloc_types_h",
+	],
+	linkopts = ["-lpthread"],
+)
+
+cc_library(
+	name = "async_fprintf_mb",
+	hdrs = ["async_fprintf_mb.h"],
+	srcs = ["async_fprintf_mb.c"],
+	deps = [
+		"//mul/base:defs_h",
+		"//mul/base:list",
+		"//mul/base:log_c",
+		"//mul/base:malloc_types_h",
+	],
+	linkopts = ["-lpthread"],
+)
+
+cc_binary_3t(
+	name = "async_fprintf_sanity",
+	srcs = ["async_fprintf_sanity.c"],
+	deps = [
+		":async_fprintf",
+		"//mul/base:log_c",
+		"//mul/base:malloc_fn",
+	],
+)
+
+cc_binary_3t(
+	name = "async_fprintf_mb_sanity",
+	srcs = ["async_fprintf_mb_sanity.c"],
+	deps = [
+		":async_fprintf_mb",
+		"//mul/base:log_c",
+		"//mul/base:malloc_fn",
+	],
+)
+
+cc_library(
+	name = "tag_ts",
+	hdrs = ["tag_ts.h"],
+	srcs = ["tag_ts.c"],
+	deps = [
+		"//mul/base:log_c",
+		"//mul/base:xio_h",
+	],
+)
+
+cc_binary_3t(
+	name = "tag_ts_sanity",
+	srcs = ["tag_ts_sanity.c"],
+	deps = [
+		":tag_ts",
+	],
+)
+
+cc_library(
+	name = "ftrace_no",
+	hdrs = ["ftrace.h",],
+	srcs = ["ftrace.c"],
+	deps = [
+		"//mul/base:log_c",
+	],
+)
+
+cc_library(
+	name = "ftrace_en",
+	hdrs = ["ftrace.h"],
+	srcs = ["ftrace.c"],
+	deps = [
+		"//mul/base:log_c",
+	],
+	copts = ["-DMUL_FTRACE"],
+)
+
+cc_binary_3t(
+	name = "ftrace_sanity_en",
+	srcs = ["ftrace_sanity.c"],
+	deps = [
+		":ftrace_en",
+		":logger_printf",
+		":tag_fn",
+	],
+	copts = ["-DMUL_FTRACE"],
+)
+
+cc_binary_3t(
+	name = "ftrace_sanity_no",
+	srcs = ["ftrace_sanity.c"],
+	deps = [
+		":ftrace_en",
+		":logger_printf",
+		":tag_fn",
+	],
+)
+
+cc_binary_3t(
+	name = "ftr_tag_fn_perf",
+	srcs = ["ftr_tag_fn_perf.c",],
+	deps = [
+		":ftrace_en",
+		":logger_printf",
+	],
+	copts = ["-DMUL_FTRACE"],
+)
+
+# Function call tracing, C++.
+cc_library(
+	name = "ftr_pp_no",
+	hdrs = ["ftrace.hpp",],
+	deps = [
+		"//mul/base:log_cpp",
+		"//mul/base/_int:log2std",
+	],
+)
+
+cc_library(
+	name = "ftr_pp_en",
+	hdrs = ["ftrace.hpp"],
+	deps = [
+		"//mul/base:log_cpp",
+		"//mul/base/_int:log2std",
+	],
+	copts = ["-DMUL_FTRACE_PP"],
+)
+
+cc_binary_3t(
+	name = "ftr_pp_sanity_en",
+	srcs = ["ftrace_sanity.cpp"],
+	deps = [
+		":ftr_pp_en",
+	],
+	copts = ["-DMUL_FTRACE_PP"],
+)
+
+cc_binary_3t(
+	name = "ftr_pp_sanity_no",
+	srcs = ["ftrace_sanity.cpp"],
+	deps = [
+		":ftr_pp_en",
+	],
+)
+
+cc_library(
+	name = "tagger",
+	hdrs = ["tagger.hpp"],
+	deps = ["//mul/base:log_cpp"],
+)
+
+cc_munit_3t(
+	name = "tagger_sanity",
+	srcs = ["tagger_sanity.cpp",],
+	deps = [
+		"//mul/base:kpp_main_h",
+		":tagger",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "tag_ts_hpp",
+	hdrs = ["tag_ts.hpp"],
+	deps = ["//mul/base:log_cpp",],
+)
+
+cc_munit_3t(
+	name = "tag_ts_sanity_cpp",
+	srcs = ["tag_ts_sanity.cpp"],
+	deps = [
+		"//mul/base:kpp_main_h",
+		":tag_ts_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "ss_buf",
+	hdrs = ["ss_buf.hpp"],
+	deps = ["//mul/base:log_cpp",],
+)
+
+cc_munit_3t(
+	name = "ss_buf_unit",
+	srcs = ["ss_buf_unit.cpp",],
+	deps = [
+		":sync_os",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "sync_os",
+	hdrs = ["sync_os.hpp"],
+	deps = [
+		":ss_buf",
+	],
+)
+
+cc_munit_3t(
+	name = "sync_os_sanity",
+	srcs = ["sync_os_sanity.cpp",],
+	deps = [
+		"//mul/base:kpp_main_h",
+		":tagger",
+		":sync_os",
+	],
+	size = "small",
+)
+
+cc_munit_3t(
+	name = "sync_os_unit",
+	srcs = ["sync_os_unit.cpp",],
+	deps = [
+		":tagger",
+		":sync_os",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "sync_file",
+	hdrs = ["sync_file.hpp"],
+	srcs = ["sync_file.cpp"],
+	deps = [":ss_buf",],
+)
+
+cc_binary_3t(
+	name = "sync_file_sanity",
+	srcs = ["sync_file_sanity.cpp"],
+	deps = [
+		"//mul/base:kpp_main_h",
+		"//mul/base:xio_h",
+		":tagger",
+		":sync_file",
+	],
+	linkopts = ["-pthread"],
+)
+
+cc_binary_3t(
+	name = "sync_os_perf",
+	srcs = ["sync_os_perf.cpp"],
+	deps = [
+		"//mul/base:kpp_main_h",
+		":tag_ts_hpp",
+		":tagger",
+		":sync_file",
+		":sync_os",
+	],
+	linkopts = ["-pthread"],
+)
+
+cc_library(
+	name = "to_syslog",
+	hdrs = ["to_syslog.h"],
+	srcs = ["to_syslog.c"],
+	deps = [
+		"//mul/base:dummy_fn",
+		"//mul/base:log_c",
+	],
+)
+
+cc_binary_3t(
+	name = "to_syslog_sanity",
+	srcs = ["to_syslog_sanity.c"],
+	deps = [
+		"//mul/base:buf_printf",
+		":to_syslog",
+		":tag_fn",
+	],
+)
+
+cc_library(
+	name = "to_syslog_hpp",
+	hdrs = ["to_syslog.hpp"],
+	srcs = [],
+	deps = [
+		":ss_buf",
+	],
+)
+
+cc_binary_3t(
+	name = "to_syslog_hpp_sanity",
+	srcs = ["to_syslog_hpp_sanity.cpp"],
+	deps = [
+		":tagger",
+		":to_syslog_hpp",
+	],
+)
+
+cc_library(
+	name = "async_writer",
+	hdrs = ["async_writer.hpp"],
+	deps = [
+		"//mul/base:pool_alloc",
+		"//mul/base:work_qu_hpp",
+		":ss_buf",
+	],
+)
+
+cc_library(
+	name = "async_file",
+	hdrs = ["async_file.hpp"],
+	deps = [
+		":async_writer",
+		":sync_file",
+	],
+)
+
+"""
+cc_munit_3t(
+	name = "async_file_unit",
+	srcs = ["async_file_unit.cpp"],
+	deps = [
+		":async_file",
+		":tagger",
+	],
+	size = "small",
+	linkopts = ["-pthread"],
+)
+
+cc_library(
+	name = "async_syslog",
+	hdrs = ["async_syslog.hpp"],
+	deps = [
+		":async_writer",
+		":to_syslog_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "async_syslog_unit",
+	srcs = ["async_syslog_unit.cpp"],
+	deps = [
+		":async_syslog",
+		":tagger",
+	],
+	size = "small",
+	linkopts = ["-pthread"],
+)
+"""
+#cpplint()

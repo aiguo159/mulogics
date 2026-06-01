@@ -1,0 +1,45 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_hst", "cc_binary_fst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_test_fst", "cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "loop_adder_h",
+	hdrs = ["loop_adder.hpp"],
+)
+
+cc_munit_3t(
+	name = "pthread_sanity_unit",
+	srcs = ["pthread_sanity_unit.cpp",],
+	deps = [
+		":loop_adder_h",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "pthread_sanity_gtest",
+	srcs = ["pthread_sanity_gtest.cpp",],
+	deps = [
+		":loop_adder_h",
+	],
+	size = "small",
+)
+
+cc_binary_3t(
+	name = "stream_vs_printf",
+	srcs = ["stream_vs_printf.cpp",],
+	copts = ["-Wno-deprecated",],  # std::ostrstream
+	deps = [
+		"@boost.iostreams",
+		"//mul/base:buf_printf",
+		"//mul/base:stopwatch_hpp",
+	],
+)
+
+#cpplint()

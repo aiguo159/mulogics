@@ -1,0 +1,161 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst", "cc_binary_hst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_gtest", "cc_gtest_hst", "cc_gtest_2t", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_gtest_3t(
+	name = "gtest_test",
+	srcs = ["gtest_test.cpp"],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "gmock_test",
+	srcs = ["gmock_test.cpp"],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "absl_test",
+	srcs = ["absl_test.cpp"],
+	deps = [
+		"@absl//absl/strings:strings",
+		"@absl//absl/strings:str_format",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "absl_flags_test",
+	srcs = ["absl_flags_test.cpp"],
+	deps = [
+		"@absl//absl/flags:flag",
+		"@absl//absl/flags:parse",
+		"@absl//absl/flags:reflection",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "absl_unit_lib",
+	srcs = ["absl_unit.cpp"],
+	deps = [
+		"@absl//absl/strings",
+		"@absl//absl/strings:str_format",
+		"//mul/base:unit"
+	],
+)
+
+cc_munit_3t(
+	name = "absl_unit",
+	size = "small",
+	srcs = ["absl_unit.cpp"],
+	deps = [
+		"@absl//absl/strings:strings",
+		"@absl//absl/strings:str_format",
+	],
+)
+
+cc_binary_3t(
+	name = "absl_sanity",
+	srcs = ["absl_sanity.cpp"],
+	deps = [
+		"@absl//absl/strings:strings",
+		"@absl//absl/strings:str_format",
+	],
+)
+
+cc_gtest_3t(
+	name = "gflags_test",
+	srcs = ["gflags_test.cpp"],
+	deps = [
+		"@gflags//:gflags",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "protobuf_test",
+	srcs = ["protobuf_test.cpp"],
+	deps = [
+		"@protobuf//:protobuf",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "boost_test",
+	srcs = ["boost_test.cpp"],
+	deps = [
+		"@boost.asio//:boost.asio",
+		"@boost.system//:boost.system",
+		"@boost.beast//:boost.beast",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "mbedtls_test",
+	srcs = ["mbedtls_test.cpp"],
+	deps = [
+		"@mbedtls//:mbedtls",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "yaml_cpp_test",
+	srcs = ["yaml_cpp_test.cpp"],
+	deps = [
+		"@yaml-cpp//:yaml-cpp",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "rapidjson_test",
+	srcs = ["rapidjson_test.cpp"],
+	deps = [
+		"@rapidjson",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "glog_test",
+	srcs = ["glog_test.cpp"],
+	deps = [
+		"@glog//:glog",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "pugixml_test",
+	srcs = ["pugixml_test.cpp"],
+	deps = [
+		"@pugixml",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "tinyxml2_test",
+	srcs = ["tinyxml2_test.cpp"],
+	deps = [
+		"@tinyxml2",
+	],
+	size = "small",
+)
+
+cc_binary_3t(
+	name = "boost_ut_sanity",
+	srcs = ["boost_ut_sanity.cpp"],
+	deps = ["@boost_ut//:ut"],
+)
+
+#cpplint()

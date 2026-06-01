@@ -1,0 +1,81 @@
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+# ---- Per-header libraries ----
+
+cc_library(
+	name = "error",
+	hdrs = ["error.hpp", "error.ipp"],
+	deps = [
+		"@boringssl//:ssl",
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "verify_context",
+	hdrs = ["verify_context.hpp"],
+	deps = [
+		"@boringssl//:ssl",
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "context",
+	hdrs = ["context.hpp"],
+	deps = [
+		"@boringssl//:ssl",
+		"@boost.asio",
+		":error",
+	],
+)
+
+cc_library(
+	name = "engine",
+	hdrs = ["engine.hpp"],
+	deps = [
+		"@boringssl//:ssl",
+		"@boost.asio",
+		"//boost/asio/tls:handshake_type",
+		"//boost/asio/tls:error",
+		":error",
+		":verify_context",
+	],
+)
+
+cc_library(
+	name = "rfc2818_verification",
+	hdrs = [
+		"rfc2818_verification.hpp",
+		"impl/rfc2818_verification.ipp",
+	],
+	deps = [
+		"@boost.asio",
+		":verify_context",
+	],
+)
+
+cc_library(
+	name = "ca_cert_loader",
+	hdrs = ["ca_cert_loader.hpp"],
+	deps = [
+		"@boost.asio",
+		":context",
+	],
+)
+
+# ---- Tests ----
+
+cc_gtest_3t(
+	name = "engine_test",
+	srcs = ["engine_test.cpp"],
+	deps = [
+		"@boringssl//:ssl",
+		":engine",
+	],
+	size = "small",
+)

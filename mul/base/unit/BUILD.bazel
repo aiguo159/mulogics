@@ -1,0 +1,16 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_hst", "cc_binary_fst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst",
+	"cc_test_fst", "cc_test_hst", "cc_gtest")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "exp_seq_h",
+	hdrs = ["exp_seq.hpp",],
+	deps = ["//mul/base:unit",],
+)
+
+#cpplint()

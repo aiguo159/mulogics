@@ -1,0 +1,1232 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_binary", "cc_library", "cc_test",
+	"cc_binary_hst", "cc_binary_fst", "cc_binary_2t", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_test_fst", "cc_test_3t", "cc_gtest", "cc_gtest_2t", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "xio_h",
+	hdrs = ["xio.h"],
+)
+
+cc_library(
+	name = "usp_only_h",
+	hdrs = ["usp_only.h",],
+)
+
+cc_library(
+	name = "annotations_h",
+	hdrs = ["annotations.h"],
+)
+
+cc_library(
+	name = "vc_warn_h",
+	hdrs = [
+		"vc_warn.h",
+		"vc_warn_begone.h",
+	],
+)
+
+cc_library(
+	name = "defs_h",
+	hdrs = ["defs.h"],
+	deps = [":annotations_h",],
+)
+
+cc_library(
+	name = "passert",
+	hdrs = [
+		"_priv/_assert_priv.h",
+		"passert.h",
+	],
+	srcs = ["passert.c",],
+	deps = [":defs_h",],
+)
+
+cc_binary_2t(
+	name = "passert_sanity",
+	srcs = ["passert_sanity.c",],
+	deps = [":passert",],
+)
+
+cc_library(
+	name = "ku_main_h",
+	hdrs = ["ku_main.h",],
+)
+
+cc_library(
+	name = "ku_cf_main_h",
+	hdrs = ["ku_cf_main.h",],
+)
+
+cc_library(
+	name = "kpp_main_h",
+	hdrs = ["kpp_main.h",],
+)
+
+cc_library(
+	name = "tiny_unit_h",
+	hdrs = ["tiny_unit.h",],
+)
+
+cc_binary_3t(
+	name = "tiny_unit_sanity",
+	srcs = ["tiny_unit_sanity.c",],
+	deps = [
+		":ku_main_h",
+		":tiny_unit_h",
+	],
+)
+
+cc_library(
+	name = "simp_unit_h",
+	hdrs = ["simp_unit.h",],
+)
+
+cc_library(
+	name = "simp_unit",
+	deps = [
+		":ku_main_h",
+		":printf_fn_h",
+		":simp_unit_h",
+	],
+)
+
+cc_test_3t(
+	name = "simp_unit_sanity",
+	srcs = ["simp_unit_sanity.c",],
+	deps = [
+		":ku_main_h",
+		":simp_unit_h",
+	],
+	size = "small",
+)
+
+cc_binary_fst(
+	name = "dbg_sanity",
+	srcs = ["dbg_sanity.c",],
+	deps = [
+		":defs_h",
+		":ku_main_h",
+		":xio_h",
+	],
+)
+
+cc_test_3t(
+	name = "defs_unit",
+	srcs = ["defs_unit.c"],
+	deps = [
+		":defs_h",
+		":simp_unit",
+	],
+	size = "small",
+)
+
+# Test using gtest.
+cc_test(
+	name = "defs_test",
+	srcs = ["defs_test.cpp"],
+	deps = [
+		"@googletest//:gtest_main",
+		":defs_h",
+	],
+	# Statically linked gtest program will always seg-fault.
+	#linkopts = ["-static"],
+	size = "small",
+)
+
+cc_library(
+	name = "fn_types_h",
+	hdrs = ["fn_types.h",],
+)
+
+cc_library(
+	name = "malloc_types_h",
+	hdrs = ["malloc_types.h",],
+	deps = [
+		":defs_h",
+		":xio_h",
+	],
+)
+
+cc_library(
+	name = "printf_types_h",
+	hdrs = ["printf_types.h",],
+)
+
+cc_library(
+	name = "printf_fn_h",
+	hdrs = ["printf_fn.h",],
+	deps = [":defs_h",],
+)
+
+cc_library(
+	name = "atomic_types_h",
+	hdrs = ["atomic_types.h"],
+	deps = ["usp_only_h",],
+)
+
+cc_test_3t(
+	name = "atomic_types_unit",
+	srcs = ["atomic_types_unit.c",],
+	deps = [
+		":atomic_types_h",
+		":defs_h",
+		":simp_unit",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "atomic_types_unit_c",
+	hdrs = ["atomic_types_unit.c",],
+	deps = [
+		":atomic_types_h",
+		":defs_h",
+		":simp_unit",
+	],
+)
+
+cc_test_3t(
+	name = "atomic_types_unit_cpp",
+	srcs = ["atomic_types_unit.cpp",],
+	deps = [
+		":atomic_types_unit_c",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "cpp_mix_h",
+	hdrs = ["cpp_mix.h",],
+)
+
+cc_library(
+	name = "cpp_mix_unit_c",
+	hdrs = ["cpp_mix_unit.c"],
+	deps = [
+		":cpp_mix_h",
+		":ku_main_h",
+		":simp_unit_h",
+	],
+)
+
+cc_test_3t(
+	name = "cpp_mix_unit",
+	srcs = ["cpp_mix_unit.c"],
+	deps = [
+		":cpp_mix_unit_c",
+	],
+	size = "small",
+)
+
+cc_test_3t(
+	name = "cpp_mix_unit_pp",
+	srcs = ["cpp_mix_unit.cpp"],
+	deps = [
+		":cpp_mix_unit_c",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "shorty_h",
+	hdrs = ["short.h",],
+	deps = [":defs_h",],
+)
+
+
+cc_library(
+	name = "dummy_fn",
+	hdrs = ["dummy_fn.h",],
+	srcs = ["dummy_fn.c",],
+	deps = [":defs_h",],
+)
+
+cc_binary_fst(
+	name = "dummy_fn_sanity",
+	srcs = ["dummy_fn_sanity.c",],
+	deps = [
+		":ku_main_h",
+		":dummy_fn",
+	],
+)
+
+cc_library(
+	name = "occasional_h",
+	hdrs = [
+		"_priv/_occasional_priv.h",
+		"occasional.h",
+	],
+	deps = [
+		"//mul/base/xp:atomic_h",
+	],
+)
+
+cc_binary_fst(
+	name = "occasional_sanity",
+	srcs = ["occasional_sanity.c",],
+	deps = [":occasional_h",],
+)
+
+cc_munit_fst(
+	name = "occasional_unit",
+	srcs = ["occasional_unit.c"],
+	deps = [
+		":occasional_h",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "malloc_fn",
+	hdrs = ["malloc_fn.h",],
+	srcs = ["malloc_fn.c",],
+	deps = [
+		"//mul/base/_usp:malloc_cstd",
+		":defs_h",
+		":malloc_types_h",
+	],
+)
+
+cc_binary_fst(
+	name = "malloc_fn_sanity",
+	srcs = ["malloc_fn_sanity.c",],
+	deps = [":malloc_fn",],
+)
+
+cc_library(
+	name = "printf_fn",
+	srcs = ["printf_fn.c",],
+	deps = [
+		":defs_h",
+		":printf_fn_h",
+		":vc_warn_h",
+		":xio_h",
+	],
+)
+
+cc_binary_fst(
+	name = "printf_fn_sanity",
+	srcs = ["printf_fn_sanity.c",],
+	deps = [":printf_fn",],
+)
+
+cc_test_fst(
+	name = "printf_fn_unit",
+	srcs = ["printf_fn_unit.c",],
+	deps = [
+		":printf_fn",
+		":simp_unit_h",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "buf_printf",
+	hdrs = ["buf_printf.h",],
+	srcs = ["buf_printf.c",],
+	deps = [
+		":defs_h",
+		":printf_fn",
+		":printf_types_h",
+		":xio_h",
+	],
+)
+
+cc_binary_fst(
+	name = "buf_printf_sanity",
+	srcs = ["buf_printf_sanity.c",],
+	deps = [
+		":buf_printf",
+		":ku_main_h",
+		":printf_fn",
+		":xio_h",
+	],
+)
+
+cc_library(
+	name = "sl_list",
+	hdrs = ["sl_list.h",],
+	deps = [
+		":defs_h",
+		":fn_types_h",
+		":passert",
+		":xio_h",
+	],
+)
+
+cc_test(
+	name = "sl_list_unit",
+	srcs = ["sl_list_unit.c",],
+	deps = [
+		":simp_unit",
+		":sl_list",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "list",
+	hdrs = ["list.h",],
+	deps = [
+		":defs_h",
+		":fn_types_h",
+		":passert",
+	],
+)
+
+cc_test(
+	name = "list_unit",
+	srcs = ["list_unit.c",],
+	deps = [
+		":simp_unit",
+		":list",
+		":xio_h",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "constructor",
+	hdrs = ["constructor.h",],
+)
+
+cc_test_fst(
+	name = "constructor_unit",
+	srcs = ["constructor_unit.c",],
+	deps = [
+		":constructor",
+		":simp_unit",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "constructor_pri",
+	hdrs = ["constructor_pri.h",],
+	srcs = ["constructor_pri.c"],
+	deps = [
+		":constructor",
+		":defs_h",
+		":sl_list",  # Only need this for MSVC, how we can do a selector type
+		# of thing in bazel?
+	],
+)
+
+cc_library(
+	name = "constructor_pri_unit_fns",
+	hdrs = ["constructor_pri_unit_fns.h",],
+	srcs = ["constructor_pri_unit_fns.c",],
+	deps = [
+		":constructor_pri",
+		":printf_fn_h",
+		":simp_unit",
+	],
+)
+
+cc_test_fst(
+	name = "constructor_pri_unit",
+	srcs = ["constructor_pri_unit.c",],
+	deps = [
+		":constructor_pri_unit_fns",
+		":constructor_pri",
+		":simp_unit",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "unit_core",
+	hdrs = [
+		"_priv/_unit_core_internal.h",
+		"unit_core.h",
+	],
+	srcs = ["unit_core.c"],
+	deps = [
+		":defs_h",
+		":vc_warn_h",
+		":xio_h",
+	],
+)
+
+cc_binary(
+	name = "unit_core_sanity",
+	srcs = ["unit_core_sanity.c",],
+	deps = [
+		":ku_main_h",
+		":unit_core",
+	],
+)
+
+cc_binary_fst(
+	name = "unit_core_sanity_st",
+	srcs = ["unit_core_sanity.c",],
+	deps = [
+		":ku_main_h",
+		":unit_core",
+	],
+)
+
+cc_test(
+	name = "unit_core_pass",
+	srcs = ["unit_core_pass.c",],
+	deps = [
+		":ku_main_h",
+		":unit_core",
+	],
+	size = "small",
+)
+
+cc_test_fst(
+	name = "unit_core_pass_st",
+	srcs = ["unit_core_pass.c",],
+	deps = [
+		":ku_main_h",
+		":unit_core",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "unit",
+	hdrs = [
+		"_priv/_unit_internal.h",
+		"unit.h",
+	],
+	srcs = ["unit.c"],
+	deps = [
+		"//mul/base/_usp:malloc_cstd",
+		":constructor",
+		":malloc_fn",
+		":printf_fn",
+		":printf_types_h",
+		":unit_core",
+	],
+)
+
+cc_binary(
+	name = "unit_sanity",
+	srcs = [
+		"unit_sanity.c",
+		"unit_sanity_main.c",
+	],
+	deps = [
+		":ku_main_h",
+		":printf_fn",
+		":unit",
+	],
+)
+
+cc_binary_fst(
+	name = "unit_sanity_st",
+	srcs = [
+		"unit_sanity.c",
+		"unit_sanity_main.c",
+	],
+	deps = [
+		":ku_main_h",
+		":printf_fn",
+		":unit",
+	],
+)
+
+cc_library(
+	name = "unit_main",
+	srcs = ["unit_main.c"],
+	deps = [
+		":unit",
+	],
+)
+
+cc_binary_fst(
+	name = "unit_main_sanity",
+	srcs = ["unit_sanity.c",],
+	deps = [":unit_main",],
+)
+
+cc_library(
+	name = "unit_sanity_c",
+	hdrs = ["unit_sanity.c",],
+	deps = [":unit",],
+)
+
+cc_binary_fst(
+	name = "unit_main_sanity_pp",
+	srcs = ["unit_sanity.cpp",],
+	deps = [
+		":unit_main",
+		":unit_sanity_c",
+	],
+)
+
+cc_library(
+	name = "log_common",
+	hdrs = ["log_common.h"],
+	srcs = ["log_common.c"],
+	deps = [
+		":defs_h",
+		":xio_h",
+	],
+)
+
+cc_library(
+	name = "log_c",
+	hdrs = [
+		"_priv/_log.h",
+		"log.h",
+	],
+	srcs = ["log.c",],
+	deps = [
+		":defs_h",
+		":log_common",
+		":xio_h",
+	],
+)
+
+cc_binary(
+	name = "log_sanity",
+	srcs = ["log_sanity.c",],
+	deps = [
+		":ku_main_h",
+		":log_c",
+	],
+)
+
+cc_binary_fst(
+	name = "log_sanity_st",
+	srcs = ["log_sanity.c",],
+	deps = [
+		":ku_main_h",
+		":log_c",
+	],
+)
+
+cc_library(
+	name = "power2_h",
+	hdrs = ["power2.h",],
+)
+
+cc_munit_fst(
+	name = "power2_unit",
+	srcs = ["power2_unit.c"],
+	deps = [
+		":power2_h",
+		#":unit_main",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "power2_unit_c",
+	hdrs = ["power2_unit.c"],
+	deps = [
+		":power2_h",
+		":unit",
+	],
+)
+
+cc_munit_fst(
+	name = "power2_unit_cpp",
+	srcs = ["power2_unit.cpp",],
+	deps = [
+		":power2_unit_c",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "mix_bits_h",
+	hdrs = ["mix_bits.h",],
+	srcs = ["mix_bits.c"],
+)
+
+cc_munit_fst(
+	name = "mix_bits_unit",
+	srcs = ["mix_bits_unit.c"],
+	deps = [
+		":mix_bits_h",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "mix_bits_unit_c",
+	hdrs = ["mix_bits_unit.c"],
+	deps = [
+		":mix_bits_h",
+		":unit",
+	],
+)
+
+"""
+# Everything under base except for: constructor, sl_list, list, & unit test.
+cc_library(
+	name = "base_all",
+	hdrs = ["base.h",],
+	deps = [
+		#":atomic_xp_h",
+		":buf_printf",
+		":defs_h",
+		":dummy_fn",
+		":fn_types_h",
+		":malloc_fn",
+		":malloc_types_h",
+		":occasional_h",
+		":passert",
+		":printf_fn",
+		":printf_types_h",
+		":shorty_h",
+		":usp_only_h",
+	],
+)
+"""
+
+# C++
+
+cc_library(
+	name = "defs_hpp",
+	hdrs = ["defs.hpp"],
+	deps = [
+		":annotations_h",
+		":defs_h",
+	],
+)
+
+cc_munit_3t(
+	name = "defs_hpp_unit",
+	srcs = ["defs_unit.cpp",],
+	deps = [
+		":defs_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "passert_hpp",
+	hdrs = ["passert.hpp"],
+)
+
+cc_munit_3t(
+	name = "passert_hpp_unit",
+	srcs = ["passert_hpp_unit.cpp"],
+	deps = [":passert_hpp"],
+	size = "small",
+)
+
+cc_binary_3t(
+	name = "passert_hpp_sanity",
+	srcs = ["passert_hpp_sanity.cpp"],
+	deps = [":passert_hpp"],
+)
+
+cc_library(
+	name = "error",
+	hdrs = ["error.hpp"],
+	deps = [
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "error_unit",
+	srcs = ["error_unit.cpp"],
+	deps = [
+		":alloc_observer_hpp",
+		":error",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "log_cpp",
+	hdrs = [
+		"_priv/_log.hpp",
+		"log.hpp",
+	],
+	deps = [
+		"//mul/base/sio:buf_hrf",
+		":defs_hpp",
+		":log_common",
+	],
+)
+
+cc_binary(
+	name = "log_cpp_sanity",
+	srcs = ["log_cpp_sanity.cpp",],
+	deps = [
+		":ku_main_h",
+		":log_cpp",
+	],
+)
+
+cc_binary_fst(
+	name = "log_cpp_sanity_st",
+	srcs = ["log_cpp_sanity.cpp",],
+	deps = [
+		":ku_main_h",
+		":log_cpp",
+	],
+)
+
+cc_library(
+	name = "log4c",
+	hdrs = ["log4c.hpp"],
+	srcs = ["log4c.cpp",],
+	deps = [
+		":log_c",
+		":log_cpp",
+	],
+)
+
+cc_munit(
+	name = "log4c_unit",
+	srcs = ["log4c_unit.cpp"],
+	deps = [
+		"//mul/base/log:tagger",
+		"//mul/base/log:sync_os",
+		":log4c",
+	],
+	size = "small",
+)
+
+cc_munit_fst(
+	name = "log4c_unit_st",
+	srcs = ["log4c_unit.cpp"],
+	deps = [
+		"//mul/base/log:tagger",
+		"//mul/base/log:sync_os",
+		":log4c",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "non_atomic",
+	hdrs = ["non_atomic.hpp"],
+)
+
+cc_munit_3t(
+	name = "non_atomic_unit",
+	srcs = ["non_atomic_unit.cpp"],
+	deps = [
+		":non_atomic",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "enx_hpp",
+	hdrs = ["enx.hpp"],
+	deps = [":defs_hpp",],
+)
+
+cc_munit_3t(
+	name = "enx_hpp_unit",
+	srcs = ["enx_unit.cpp",],
+	deps = [
+		":enx_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "static_allocator",
+	hdrs = ["static_allocator.hpp"],
+	deps = [
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "static_allocator_unit",
+	srcs = ["static_allocator_unit.cpp"],
+	deps = [
+		":static_allocator",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "sugar_hpp",
+	hdrs = ["sugar.hpp",],
+	deps = [
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "sugar_unit",
+	srcs = ["sugar_unit.cpp"],
+	deps = [
+		":sugar_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "sloc2os",
+	hdrs = ["sloc2os.hpp"],
+	deps = [":defs_hpp",],
+)
+
+cc_munit_3t(
+	name = "sloc2os_unit",
+	srcs = ["sloc2os_unit.cpp"],
+	deps = [
+		":sloc2os",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "sloc_trace",
+	hdrs = ["sloc_trace.hpp"],
+	deps = [":sloc2os",],
+)
+
+cc_munit_3t(
+	name = "sloc_trace_unit",
+	srcs = ["sloc_trace_unit.cpp"],
+	deps = [
+		":sloc_trace",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "excp_trace",
+	hdrs = ["excp_trace.hpp",],
+	deps = [":sloc_trace",],
+)
+
+cc_binary_fst(
+	name = "excp_trace_sanity",
+	srcs = ["excp_trace_sanity.cpp",],
+	deps = [
+		":excp_trace",
+	],
+)
+
+cc_binary_fst(
+	name = "excp_trace_test",
+	srcs = ["excp_trace_test.cpp",],
+	deps = [
+		":excp_trace",
+		"@boost_ut//:ut",
+	],
+)
+
+cc_library(
+	name = "err_trace",
+	hdrs = ["err_trace.hpp"],
+	deps = [
+		":error",
+		":sloc_trace",
+	],
+)
+
+cc_munit_3t(
+	name = "err_trace_unit",
+	srcs = ["err_trace_unit.cpp"],
+	deps = [
+		":error",
+		":err_trace",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "err_cerrno",
+	hdrs = ["err_cerrno.hpp"],
+	deps = [
+		":error",
+	],
+)
+
+cc_munit_3t(
+	name = "err_cerrno_unit",
+	srcs = ["err_cerrno_unit.cpp"],
+	deps = [
+		":err_cerrno",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "err_stdec",
+	hdrs = ["err_stdec.hpp"],
+	deps = [
+		":error",
+	],
+)
+
+cc_munit_3t(
+	name = "err_stdec_unit",
+	srcs = ["err_stdec_unit.cpp"],
+	deps = [
+		":alloc_observer_hpp",
+		":err_stdec",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "err_boost",
+	hdrs = ["err_boost.hpp"],
+	deps = [
+		"@boost.asio",
+		":error",
+	],
+)
+
+cc_munit_3t(
+	name = "err_boost_unit",
+	srcs = ["err_boost_unit.cpp"],
+	deps = [
+		":alloc_observer_hpp",
+		":err_boost",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "semaphore_hpp",
+	hdrs = ["semaphore.hpp",],
+	deps = [
+		":defs_hpp",
+	],
+)
+
+cc_library(
+	name = "spinlock_hpp",
+	hdrs = ["spinlock.hpp",],
+)
+
+cc_munit_3t(
+	name = "spinlock_unit",
+	srcs = ["spinlock_unit.cpp",],
+	deps = [
+		":spinlock_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "obj_ex_hpp",
+	hdrs = ["obj_ex.hpp",],
+	deps = [
+		"//mul/base/obj:countable_hpp",
+		"//mul/base/obj:idable_hpp",
+		"//mul/base/obj:inspectable_hpp",
+		"//mul/base/obj:mutable_hpp",
+		"//mul/base/obj:name_hpp",
+		"//mul/base/obj:proxy_hpp",
+	],
+)
+
+cc_library(
+	name = "arr_utils_hpp",
+	hdrs = ["arr_utils.hpp",],
+	deps = [
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "arr_utils_unit",
+	srcs = ["arr_utils_unit.cpp",],
+	deps = [
+		":arr_utils_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "range2os_hpp",
+	hdrs = ["range2os.hpp",],
+	deps = [
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "range2os_unit",
+	srcs = ["range2os_unit.cpp",],
+	deps = [
+		":range2os_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "arr_cntrs_hpp",
+	hdrs = ["arr_cntrs.hpp",],
+	deps = [
+		"//mul/base/_int:log",
+		":arr_utils_hpp",
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "arr_cntrs_unit",
+	srcs = ["arr_cntrs_unit.cpp",],
+	deps = [
+		":arr_cntrs_hpp",
+		":range2os_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "alloc_observer_hpp",
+	hdrs = ["alloc_observer.hpp",],
+	deps = [
+		":arr_cntrs_hpp",
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "alloc_observer_unit",
+	srcs = ["alloc_observer_unit.cpp",],
+	deps = [
+		":alloc_observer_hpp",
+		":non_atomic",
+	],
+	size = "small",
+)
+
+cc_binary(
+	name = "alloc_observer_dbg",
+	srcs = ["alloc_observer_dbg.cpp",],
+	deps = [
+		":alloc_observer_hpp",
+	],
+)
+
+cc_library(
+	name = "l2_qu_hpp",
+	hdrs = ["l2_qu.hpp",],
+	deps = [
+		":defs_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "l2_qu_unit",
+	srcs = ["l2_qu_unit.cpp",],
+	deps = [
+		":l2_qu_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "work_qu_hpp",
+	hdrs = ["work_qu.hpp",],
+	deps = [
+		"//mul/base/_int:log",
+		"//mul/base/obj:name_hpp",
+		":arr_cntrs_hpp",
+		":defs_hpp",
+		":l2_qu_hpp",
+		#":obj_man_hpp",
+		":semaphore_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "work_qu_unit",
+	srcs = ["work_qu_unit.cpp",],
+	deps = [
+		"//mul/base/_int:log2std",
+		"//mul/base/unit:exp_seq_h",
+		":work_qu_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "ternary_hpp",
+	hdrs = ["ternary.hpp",],
+	deps = [
+		"//mul/base/_int:log",
+		":defs_hpp",
+		#":var_hpp",
+	],
+)
+
+cc_munit_3t(
+	name = "ternary_unit",
+	srcs = ["ternary_unit.cpp",],
+	deps = [
+		"//mul/base/log:tagger",
+		"//mul/base/log:sync_os",
+		":sugar_hpp",
+		":ternary_hpp",
+	],
+	size = "small",
+)
+
+cc_binary_3t(
+	name = "ternary_sanity",
+	srcs = ["ternary_sanity.cpp",],
+	deps = [":ternary_hpp"],
+)
+
+cc_library(
+	name = "occasional_hpp",
+	hdrs = ["occasional.hpp",],
+	deps = [":defs_hpp",],
+)
+
+cc_munit_3t(
+	name = "occasional_pp_unit",
+	srcs = ["occasional_unit.cpp",],
+	deps = [
+		":occasional_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "stopwatch_hpp",
+	hdrs = ["stopwatch.hpp",],
+)
+
+cc_binary(
+	name = "stopwatch_sanity",
+	srcs = ["stopwatch_sanity.cpp",],
+	deps = [
+		":ku_main_h",
+		":stopwatch_hpp",
+	],
+)
+
+cc_library(
+	name = "pool_alloc",
+	hdrs = ["pool_alloc.hpp"],
+	deps = [
+		":defs_hpp",
+		":passert",
+	],
+)
+
+cc_gtest_3t(
+	name = "pool_alloc_unit",
+	srcs = ["pool_alloc_unit.cpp"],
+	deps = [
+		":pool_alloc",
+	],
+	size = "small",
+)
+
+###
+
+
+#cpplint()

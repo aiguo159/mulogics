@@ -1,0 +1,28 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst",
+	"cc_test_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "malloc_cstd",
+	hdrs = ["malloc_cstd.h",],
+	srcs = ["malloc_cstd.c"],
+	deps = [
+		"//mul/base:defs_h",
+		"//mul/base:malloc_types_h",
+		"//mul/base:usp_only_h",
+	],
+)
+
+cc_test_3t(
+	name = "malloc_cstd_sanity",
+	srcs = ["malloc_cstd_sanity.c",],
+	deps = [":malloc_cstd",],
+	size = "small",
+)
+
+
+#cpplint()

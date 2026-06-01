@@ -1,0 +1,11 @@
+# Config settings for compiler detection
+
+# Detect if we are using clang (set via --define compiler=clang in bazelrc.clang)
+config_setting(
+    name = "compiler_clang",
+    values = {
+        "define": "compiler=clang",
+    },
+    visibility = ["//visibility:public"],
+)
+

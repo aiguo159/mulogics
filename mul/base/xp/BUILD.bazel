@@ -1,0 +1,152 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst", "cc_binary_hst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "atomic_h",
+	hdrs = ["atomic.h"],
+	deps = [],
+)
+
+cc_library(
+	name = "atomic_unit_c",
+	hdrs = ["atomic_unit.c"],
+	deps = [
+		"//mul/base:defs_h",
+		"//mul/base:ku_main_h",
+		"//mul/base:simp_unit_h",
+		":atomic_h",
+	],
+)
+
+cc_test_3t(
+	name = "atomic_unit",
+	srcs = ["atomic_unit.c",],
+	deps = [
+		":atomic_unit_c",
+	],
+	size = "small",
+)
+
+cc_test_3t(
+	name = "atomic_unit_pp",
+	srcs = ["atomic_unit.cpp",],
+	deps = [
+		":atomic_unit_c",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "platform_h",
+	hdrs = ["platform.h"],
+	deps = [],
+)
+
+cc_test_3t(
+	name = "platform_unit",
+	srcs = ["platform_unit.c"],
+	deps = [
+		"//mul/base:ku_main_h",
+		"//mul/base:simp_unit_h",
+		":platform_h",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "platform_hpp",
+	hdrs = ["platform.hpp"],
+	srcs = ["platform.cpp"],
+	deps = [":platform_h"],
+)
+
+cc_library(
+	name = "platform_output",
+	hdrs = ["platform_output.hpp"],
+	srcs = ["platform_output.cpp"],
+	deps = [":platform_hpp"],
+)
+
+cc_test_3t(
+	name = "platform_unit_cpp11",
+	srcs = ["platform_unit_cpp11.cpp"],
+	copts = ["-std=c++11"],
+	deps = [
+		"//mul/base:ku_main_h",
+		"//mul/base:simp_unit_h",
+		":platform_hpp",
+	],
+	size = "small",
+)
+
+cc_test_3t(
+	name = "platform_unit_cpp14",
+	srcs = ["platform_unit_cpp14.cpp"],
+	copts = ["-std=c++14"],
+	deps = [
+		"//mul/base:ku_main_h",
+		"//mul/base:simp_unit_h",
+		":platform_hpp",
+	],
+	size = "small",
+)
+
+cc_test_3t(
+	name = "platform_unit_cpp17",
+	srcs = ["platform_unit_cpp17.cpp"],
+	copts = ["-std=c++17"],
+	deps = [
+		"//mul/base:ku_main_h",
+		"//mul/base:simp_unit_h",
+		":platform_hpp",
+	],
+	size = "small",
+)
+
+cc_test_3t(
+	name = "platform_unit_cpp20",
+	srcs = ["platform_unit_cpp20.cpp"],
+	copts = ["-std=c++20"],
+	deps = [
+		"//mul/base:ku_main_h",
+		"//mul/base:simp_unit_h",
+		":platform_hpp",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "plat_info",
+	srcs = ["plat_info.c"],
+	hdrs = ["plat_info.h"],
+	deps = [":platform_h"],
+)
+
+cc_library(
+	name = "nh_conv",
+	srcs = ["nh_conv.c"],
+	hdrs = ["nh_conv.h"],
+	deps = [
+		"//mul/base:defs_h",
+		":platform_h",
+	],
+)
+
+cc_test_3t(
+	name = "nh_conv_unit",
+	srcs = ["nh_conv_unit.c"],
+	deps = [
+		"//mul/base:ku_main_h",
+		"//mul/base:simp_unit_h",
+		":nh_conv",
+	],
+	size = "small",
+)
+
+#cpplint()

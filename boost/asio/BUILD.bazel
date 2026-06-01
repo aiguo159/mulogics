@@ -1,0 +1,25 @@
+load("//bld/bazel:cc_defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "tls_mbedtls",
+	hdrs = ["tls_mbedtls.hpp"],
+	deps = [
+		"//boost/asio/tls/backend:mbedtls_backend",
+		"//boost/asio/tls:stream",
+		"//boost/asio/tls:host_name_verification",
+		"//boost/asio/tls:error",
+	],
+)
+
+cc_library(
+	name = "tls_boringssl",
+	hdrs = ["tls_boringssl.hpp"],
+	deps = [
+		"//boost/asio/tls/backend:boringssl_backend",
+		"//boost/asio/tls:stream",
+		"//boost/asio/tls:host_name_verification",
+		"//boost/asio/tls:error",
+	],
+)

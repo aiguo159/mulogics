@@ -1,0 +1,15 @@
+load("//bld/bazel:cc_defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# For connecting to Google properties
+cc_library(
+    name = "google_cert_v3",
+    hdrs = ["google_cert_v3.hpp",],
+)
+
+# DigiCert_High_Assurance_EV_Root_CA pem
+cc_library(
+    name = "digicert_ha_ev_root_ca",
+    hdrs = ["digicert_ha_ev_root_ca.hpp",],
+)

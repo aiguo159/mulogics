@@ -1,0 +1,41 @@
+# =============================================================================
+# MSVC-specific Bazel configuration (Windows)
+# Usage: Point .bazelrc to this file, then use --config=opt or --config=dbg
+# =============================================================================
+
+import %workspace%/bazelrc.common
+
+# Define compiler type for select() in BUILD files
+build --define=compiler=msvc
+
+# C++ standard
+build --cxxopt=/std:c++23
+
+# Compiler warnings
+build --copt=/W3
+build --copt=/wd4100
+build --copt=/wd4324
+
+# Enable exceptions
+build --copt=/EHsc
+
+# Use UTF-8 source and execution character sets
+build --copt=/utf-8
+
+# =============================================================================
+# MSVC-specific opt/dbg configurations
+# =============================================================================
+
+# Debug build
+build:dbg --copt=/Od
+build:dbg --copt=/Zi
+build:dbg --copt=/DDEBUG=1
+build:dbg --copt=/RTC1
+build:dbg --linkopt=/DEBUG
+
+# Optimized build
+build:opt --copt=/O2
+build:opt --copt=/DNDEBUG
+build:opt --copt=/GL
+build:opt --copt=/Gw
+build:opt --linkopt=/LTCG

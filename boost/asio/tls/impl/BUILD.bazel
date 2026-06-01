@@ -1,0 +1,13 @@
+load("//bld/bazel:cc_defs.bzl", "cc_library")
+
+package(
+	default_visibility = ["//visibility:public"],
+)
+
+# files here are to be included directly into headers in upper directory.
+
+cc_library(
+	name = "error_ipp",
+	hdrs = ["error.ipp"],
+	deps = ["@boost.asio"],
+)

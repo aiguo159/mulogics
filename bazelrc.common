@@ -1,0 +1,39 @@
+# =============================================================================
+# Common Bazel configuration for all compilers
+# =============================================================================
+
+# Use bzlmod for dependency management (MODULE.bazel)
+common --enable_bzlmod
+
+# Bazel 9 removed native language rules from BUILD/Starlark globals. Some dev
+# tools, including the pinned Hedron compile-commands extractor, still use them.
+common --incompatible_autoload_externally=+py_binary,+cc_binary,+cc_library,+cc_test
+
+# Build Configurations
+
+# Don't re-build when in a different shell
+build --incompatible_strict_action_env
+build --incompatible_disallow_empty_glob=false
+
+# Do not show warnings from external dependencies
+build --output_filter="^//"
+
+# Platform configuration
+build --incompatible_enable_cc_toolchain_resolution
+
+# Test configuration
+test --test_output=errors
+test --test_verbose_timeout_warnings
+
+# =============================================================================
+# Build Configurations: opt and dbg
+# Usage: bazel build --config=opt //target
+#        bazel build --config=dbg //target
+# =============================================================================
+
+# Debug build
+build:dbg --compilation_mode=dbg
+build:dbg --strip=never
+
+# Optimized build
+build:opt --compilation_mode=opt

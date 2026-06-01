@@ -1,0 +1,47 @@
+# =============================================================================
+# GCC-specific Bazel configuration
+# Usage: Point .bazelrc to this file, then use --config=opt or --config=dbg
+# =============================================================================
+
+import %workspace%/bazelrc.common
+
+# Compiler selection
+build --repo_env=CC=gcc-15
+build --repo_env=CXX=g++-15
+
+# C++ standard
+build --cxxopt=-std=c++23
+build --host_cxxopt=-std=c++23
+build --conlyopt=-std=c11
+
+# Compiler flags
+build --copt=-fPIC
+build --conlyopt=-fms-extensions
+
+# Compiler warnings
+build --copt=-Wall
+build --copt=-Wextra
+build --copt=-Wno-unused-parameter
+build --copt=-Wno-missing-field-initializers
+
+# Enable threading
+build --copt=-pthread
+build --linkopt=-pthread
+
+# Enable colorful output
+build --cxxopt=-fdiagnostics-color=always
+
+# =============================================================================
+# GCC-specific opt/dbg configurations
+# =============================================================================
+
+# Debug build
+build:dbg --copt=-g
+build:dbg --copt=-O0
+build:dbg --copt=-DDEBUG=1
+
+# Optimized build
+build:opt --copt=-O3
+build:opt --copt=-DNDEBUG
+build:opt --copt=-flto=auto
+build:opt --linkopt=-flto=auto

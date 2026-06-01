@@ -1,0 +1,32 @@
+load("//bld/bazel:cc_defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "mbedtls_backend",
+	hdrs = ["mbedtls.hpp"],
+	deps = [
+		"//boost/asio/tls/backend/mbedtls:conf_ctxt",
+		"//boost/asio/tls/backend/mbedtls:engine",
+		"//boost/asio/tls/backend/mbedtls:error",
+		"//boost/asio/tls/backend/mbedtls:verify_context",
+		"//boost/asio/tls/backend/mbedtls:rfc2818_verification",
+		"//boost/asio/tls/backend/mbedtls:host_name_verification",
+		"//boost/asio/tls/backend/mbedtls:ca_cert_loader",
+		"//boost/asio/tls:backend_id",
+	],
+)
+
+cc_library(
+	name = "boringssl_backend",
+	hdrs = ["boringssl.hpp"],
+	deps = [
+		"//boost/asio/tls:backend_id",
+		"//boost/asio/tls/backend/boringssl:context",
+		"//boost/asio/tls/backend/boringssl:engine",
+		"//boost/asio/tls/backend/boringssl:error",
+		"//boost/asio/tls/backend/boringssl:verify_context",
+		"//boost/asio/tls/backend/boringssl:rfc2818_verification",
+		"//boost/asio/tls/backend/boringssl:ca_cert_loader",
+	],
+)

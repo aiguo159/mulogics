@@ -1,0 +1,42 @@
+#load("//bld/tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst", "cc_binary_hst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "hex_h",
+	hdrs = ["hex.hpp",],
+)
+
+cc_munit_3t(
+	name = "hex_unit",
+	srcs = ["hex_unit.cpp",],
+	deps = [
+		":hex_h",
+	],
+	size = "small",
+)
+
+cc_library(
+	name = "buf_hrf",
+	hdrs = ["buf_hrf.hpp",],
+	deps = [
+		"//mul/base:printf_fn",
+		":hex_h",
+	],
+)
+
+cc_munit_3t(
+	name = "buf_hrf_unit",
+	srcs = ["buf_hrf_unit.cpp",],
+	deps = [
+		":buf_hrf",
+	],
+	size = "small",
+)
+
+#cpplint()

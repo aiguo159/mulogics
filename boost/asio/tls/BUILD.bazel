@@ -1,0 +1,118 @@
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_3t",
+	"cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "handshake_type",
+	hdrs = ["handshake_type.hpp"],
+	deps = [
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "backend_id",
+	hdrs = ["backend_id.hpp"],
+)
+
+cc_library(
+	name = "error",
+	hdrs = ["error.hpp"],
+	deps = [
+		"@boost.asio",
+		"//boost/asio/tls/impl:error_ipp",
+	],
+)
+
+cc_library(
+	name = "host_name_verification",
+	hdrs = ["host_name_verification.hpp"],
+	deps = [
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "stream",
+	hdrs = ["stream.hpp"],
+	deps = [
+		"//boost/asio/tls/detail:handshake_op",
+		"//boost/asio/tls/detail:shutdown_op",
+		"//boost/asio/tls/detail:read_op",
+		"//boost/asio/tls/detail:write_op",
+		"//boost/asio/tls/detail:io",
+		":error",
+		":handshake_type",
+	],
+)
+
+# ---- Tests ----
+
+# Tests both backends in a single binary — proves same-TU coexistence.
+cc_gtest_3t(
+	name = "stream_test",
+	srcs = ["stream_test.cpp"],
+	deps = [
+		"@mbedtls",
+		"@boringssl//:ssl",
+		"//boost/asio:tls_mbedtls",
+		"//boost/asio:tls_boringssl",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "error_test",
+	srcs = ["error_test.cpp"],
+	deps = [
+		"//boost/asio/tls/backend:mbedtls_backend",
+		"//boost/asio/tls/backend:boringssl_backend",
+	],
+	size = "small",
+)
+
+# Tests both backends in a single binary.
+cc_gtest_3t(
+	name = "rfc2818_verification_test",
+	srcs = ["rfc2818_verification_test.cpp"],
+	deps = [
+		"@mbedtls",
+		"@boringssl//:ssl",
+		"//boost/asio:tls_mbedtls",
+		"//boost/asio:tls_boringssl",
+	],
+	size = "small",
+)
+
+# ---- Sanity binaries ----
+
+# Both backends selectable at runtime via --backend mbt|bsl.
+cc_binary_3t(
+	name = "stream_sanity",
+	srcs = ["stream_sanity.cpp"],
+	deps = [
+		"@mbedtls",
+		"@boringssl//:ssl",
+		"//boost/asio/tls/certs:google_cert_v3",
+		"//boost/asio/tls/certs:digicert_ha_ev_root_ca",
+		"//boost/asio:tls_mbedtls",
+		"//boost/asio:tls_boringssl",
+	],
+)
+
+# Both backends selectable at runtime via --backend mbt|bsl.
+cc_binary_3t(
+	name = "async_stream_sanity",
+	srcs = ["async_stream_sanity.cpp"],
+	deps = [
+		"@mbedtls",
+		"@boringssl//:ssl",
+		"//boost/asio/tls/certs:google_cert_v3",
+		"//boost/asio/tls/certs:digicert_ha_ev_root_ca",
+		"//boost/asio:tls_mbedtls",
+		"//boost/asio:tls_boringssl",
+	],
+)

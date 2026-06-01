@@ -1,0 +1,78 @@
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst", "cc_binary_hst", "cc_binary_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "perf_harness",
+	hdrs = ["perf_harness.hpp"],
+)
+
+# Basic async logging performance benchmark (mul::log only)
+cc_binary_3t(
+	name = "async_log_perf",
+	srcs = ["async_log_perf.cpp"],
+	deps = [
+		":perf_harness",
+		"//mul/base:log_cpp",
+		"//mul/base/log:async_file",
+		"//mul/base/log:sync_file",
+		"//mul/base/log:tagger",
+	],
+	linkopts = ["-pthread"],
+)
+
+# Async logging performance with glog comparison
+cc_binary_3t(
+	name = "async_log_perf_glog",
+	srcs = ["async_log_perf.cpp"],
+	deps = [
+		":perf_harness",
+		"//mul/base:log_cpp",
+		"//mul/base/log:async_file",
+		"//mul/base/log:sync_file",
+		"//mul/base/log:tagger",
+		"@glog",
+	],
+	copts = ["-DHAS_GLOG"],
+	linkopts = ["-pthread"],
+)
+
+# Async logging performance with spdlog comparison
+cc_binary_3t(
+	name = "async_log_perf_spdlog",
+	srcs = ["async_log_perf.cpp"],
+	deps = [
+		":perf_harness",
+		"//mul/base:log_cpp",
+		"//mul/base/log:async_file",
+		"//mul/base/log:sync_file",
+		"//mul/base/log:tagger",
+		"@spdlog",
+	],
+	copts = ["-DHAS_SPDLOG"],
+	linkopts = ["-pthread"],
+)
+
+# Full comparison: mul::log, glog, and spdlog
+cc_binary_3t(
+	name = "async_log_perf_all",
+	srcs = ["async_log_perf.cpp"],
+	deps = [
+		":perf_harness",
+		"//mul/base:log_c",
+		"//mul/base:log_cpp",
+		"//mul/base:malloc_fn",
+		"//mul/base/log:async_file",
+		"//mul/base/log:async_fprintf",
+		"//mul/base/log:async_fprintf_mb",
+		"//mul/base/log:sync_file",
+		"//mul/base/log:tagger",
+		"@glog",
+		"@spdlog",
+	],
+	copts = ["-DHAS_GLOG", "-DHAS_SPDLOG", "-DHAS_ASYNC_FPRINTF"],
+	linkopts = ["-pthread"],
+)
+# )

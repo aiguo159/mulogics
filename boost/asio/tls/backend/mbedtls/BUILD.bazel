@@ -1,0 +1,141 @@
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_3t",
+	"cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+# ---- Per-header libraries ----
+
+cc_library(
+	name = "mbedtls_types",
+	hdrs = ["types.hpp"],
+	deps = [
+		"@mbedtls",
+	],
+)
+
+cc_library(
+	name = "error",
+	hdrs = ["error.hpp", "error.ipp"],
+	deps = [
+		"@boost.asio",
+		"//boost/asio/tls:error",
+	],
+)
+
+cc_library(
+	name = "verify_context",
+	hdrs = ["verify_context.hpp"],
+	deps = [
+		"@boost.asio",
+		":mbedtls_types",
+	],
+)
+
+cc_library(
+	name = "x509_cert_ctxt",
+	hdrs = ["x509_cert_ctxt.hpp"],
+	deps = [
+		"@boost.asio",
+		":mbedtls_types",
+		":error",
+	],
+)
+
+cc_library(
+	name = "conf_ctxt",
+	hdrs = ["conf_ctxt.hpp"],
+	deps = [
+		"@boost.asio",
+		":mbedtls_types",
+		":x509_cert_ctxt",
+	],
+)
+
+cc_library(
+	name = "engine",
+	hdrs = ["engine.hpp"],
+	deps = [
+		"@boost.asio",
+		"//boost/asio/tls:handshake_type",
+		":mbedtls_types",
+		":verify_context",
+		":error",
+	],
+)
+
+cc_library(
+	name = "ca_cert_loader",
+	hdrs = ["ca_cert_loader.hpp"],
+	deps = [
+		"@boost.asio",
+		":conf_ctxt",
+	],
+)
+
+cc_library(
+	name = "rfc2818_verification",
+	hdrs = [
+		"rfc2818_verification.hpp",
+		"impl/rfc2818_verification.ipp",
+	],
+	deps = [
+		"@boost.asio",
+		":verify_context",
+		":mbedtls_types",
+	],
+)
+
+cc_library(
+	name = "host_name_verification",
+	hdrs = ["host_name_verification.hpp"],
+	deps = [
+		"@boost.asio",
+		":rfc2818_verification",
+	],
+)
+
+# ---- Tests ----
+
+cc_gtest_3t(
+	name = "mbedtls_types_test",
+	srcs = ["types_test.cpp"],
+	deps = [
+		":mbedtls_types",
+		":verify_context",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "engine_test",
+	srcs = ["engine_test.cpp"],
+	deps = [
+		":engine",
+	],
+	size = "small",
+)
+
+cc_gtest_3t(
+	name = "conf_ctxt_test",
+	srcs = ["conf_ctxt_test.cpp"],
+	deps = [
+		"//boost/asio/tls:handshake_type",
+		"//boost/asio/tls/certs:google_cert_v3",
+		"//boost/asio/tls/certs:digicert_ha_ev_root_ca",
+		":conf_ctxt",
+	],
+	size = "small",
+)
+
+# ---- Sanity binaries ----
+
+cc_binary_3t(
+	name = "conf_ctxt_sanity",
+	srcs = ["conf_ctxt_sanity.cpp"],
+	deps = [
+		"@mbedtls",
+		":ca_cert_loader",
+	],
+)

@@ -1,0 +1,76 @@
+# clang-tidy configuration for mul C++ naming conventions
+# Run: clang-tidy --config-file=.clang-tidy <file>
+# Fix: clang-tidy --config-file=.clang-tidy --fix <file>
+
+Checks: >
+  -*,
+  readability-identifier-naming
+
+CheckOptions:
+  # Classes/Structs: PascalCase
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+
+  # Functions: snake_case
+  - key: readability-identifier-naming.FunctionCase
+    value: lower_case
+  - key: readability-identifier-naming.MethodCase
+    value: lower_case
+
+  # Variables: camelCase
+  - key: readability-identifier-naming.VariableCase
+    value: camelBack
+  - key: readability-identifier-naming.ParameterCase
+    value: camelBack
+  - key: readability-identifier-naming.LocalVariableCase
+    value: camelBack
+
+  # Class members: camelCase with trailing _
+  - key: readability-identifier-naming.MemberCase
+    value: camelBack
+  - key: readability-identifier-naming.MemberSuffix
+    value: '_'
+  - key: readability-identifier-naming.PrivateMemberCase
+    value: camelBack
+  - key: readability-identifier-naming.PrivateMemberSuffix
+    value: '_'
+
+  # Namespaces: lowercase
+  - key: readability-identifier-naming.NamespaceCase
+    value: lower_case
+
+  # Global variables: g_ prefix with camelCase
+  - key: readability-identifier-naming.GlobalVariableCase
+    value: camelBack
+  - key: readability-identifier-naming.GlobalVariablePrefix
+    value: 'g_'
+
+  # Constants: kPascalCase (e.g., kMaxSize, kDefaultValue)
+  - key: readability-identifier-naming.ConstantCase
+    value: CamelCase
+  - key: readability-identifier-naming.ConstantPrefix
+    value: 'k'
+
+  # Enum members: ePascalCase (e.g., eOk, eGoodGuy)
+  - key: readability-identifier-naming.EnumConstantCase
+    value: CamelCase
+  - key: readability-identifier-naming.EnumConstantPrefix
+    value: 'e'
+
+  # Concepts: PascalCase with _c suffix
+  - key: readability-identifier-naming.ConceptCase
+    value: CamelCase
+  - key: readability-identifier-naming.ConceptSuffix
+    value: '_c'
+
+  # Typedefs: PascalCase with _t suffix
+  - key: readability-identifier-naming.TypedefCase
+    value: CamelCase
+  - key: readability-identifier-naming.TypedefSuffix
+    value: '_t'
+
+  # Type aliases (using): PascalCase
+  - key: readability-identifier-naming.TypeAliasCase
+    value: CamelCase

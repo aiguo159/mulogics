@@ -1,0 +1,53 @@
+load("//bld/bazel:cc_defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "stream_core",
+	hdrs = ["stream_core.hpp"],
+	deps = [
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "handshake_op",
+	hdrs = ["handshake_op.hpp"],
+	deps = [
+		"@boost.asio",
+		"//boost/asio/tls:handshake_type",
+	],
+)
+
+cc_library(
+	name = "shutdown_op",
+	hdrs = ["shutdown_op.hpp"],
+	deps = [
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "read_op",
+	hdrs = ["read_op.hpp"],
+	deps = [
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "write_op",
+	hdrs = ["write_op.hpp"],
+	deps = [
+		"@boost.asio",
+	],
+)
+
+cc_library(
+	name = "io",
+	hdrs = ["io.hpp"],
+	deps = [
+		"@boost.asio",
+		":stream_core",
+	],
+)

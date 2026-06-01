@@ -1,0 +1,18 @@
+*.o
+*.d
+*.swp
+*.zip
+*.pyc
+*.rpm
+# bazel build output
+bazel-*
+# auto-generated
+compile_commands.json
+# eclipse project file
+.cproject
+.project
+.pydevproject
+.settings
+scratch.*
+CoPilot*
+review-*.md

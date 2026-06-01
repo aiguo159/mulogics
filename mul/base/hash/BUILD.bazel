@@ -1,0 +1,32 @@
+#load("//tools:cpplint.bzl", "cpplint")
+
+package(default_visibility = ["//visibility:public"])
+
+load("//bld/bazel:cc_defs.bzl",
+	"cc_library",
+	"cc_binary_fst",
+	"cc_munit", "cc_munit_3t", "cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+cc_library(
+	name = "djb2",
+	srcs = ["djb2.c",],
+	hdrs = ["djb2.h",],
+)
+
+cc_library(
+	name = "djb2_hpp",
+	hdrs = ["djb2.h",],
+)
+
+cc_test_3t(
+	name = "djb2_unit",
+	srcs = ["djb2_unit.c",],
+	deps = [
+		"//mul/base:simp_unit_h",
+		"//mul/base:ku_main_h",
+		":djb2",
+	],
+	size = "small",
+)
+
+#cpplint()

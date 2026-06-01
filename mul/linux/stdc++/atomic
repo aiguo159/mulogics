@@ -1,0 +1,512 @@
+/**
+@file atomic
+
+@brief Freestanding <atomic> implementation for Linux kernel C++ code.
+
+This header provides a std::atomic implementation using GCC builtins,
+allowing kernel C++ code to use `#include <atomic>` without pulling in
+the standard library headers that conflict with kernel headers.
+
+@ingroup mulStdKernel
+*/
+
+#ifndef MUL_STD_LINUX_KERNEL_ATOMIC_
+#define MUL_STD_LINUX_KERNEL_ATOMIC_
+
+// Ensure we're in C++ mode
+#ifndef __cplusplus
+#error "This header requires C++"
+#endif
+
+// The kernel's compiler_types.h redefines 'inline' to include notrace and
+// other attributes. This breaks C++ 'inline' variables and 'inline namespace'.
+// Save and restore the kernel's definition around our C++ code.
+#ifdef __KERNEL__
+#pragma push_macro("inline")
+#undef inline
+#endif
+
+// Include kernel-safe integer types
+// Use GCC builtins for fixed-width types to avoid header conflicts
+namespace std {
+
+// =============================================================================
+// Memory Order
+// =============================================================================
+
+enum class memory_order : int {
+	relaxed = __ATOMIC_RELAXED,
+	consume = __ATOMIC_CONSUME,
+	acquire = __ATOMIC_ACQUIRE,
+	release = __ATOMIC_RELEASE,
+	acq_rel = __ATOMIC_ACQ_REL,
+	seq_cst = __ATOMIC_SEQ_CST
+};
+
+inline constexpr memory_order memory_order_relaxed = memory_order::relaxed;
+inline constexpr memory_order memory_order_consume = memory_order::consume;
+inline constexpr memory_order memory_order_acquire = memory_order::acquire;
+inline constexpr memory_order memory_order_release = memory_order::release;
+inline constexpr memory_order memory_order_acq_rel = memory_order::acq_rel;
+inline constexpr memory_order memory_order_seq_cst = memory_order::seq_cst;
+
+// =============================================================================
+// Fences
+// =============================================================================
+
+inline void atomic_thread_fence(memory_order order) noexcept {
+	__atomic_thread_fence(static_cast<int>(order));
+}
+
+inline void atomic_signal_fence(memory_order order) noexcept {
+	__atomic_signal_fence(static_cast<int>(order));
+}
+
+// =============================================================================
+// atomic<T> - Primary Template
+// =============================================================================
+
+template<typename T>
+struct atomic {
+	using value_type = T;
+
+private:
+	T value_;
+
+public:
+	atomic() noexcept = default;
+	constexpr atomic(T desired) noexcept : value_(desired) {}
+
+	atomic(const atomic&) = delete;
+	atomic& operator=(const atomic&) = delete;
+	atomic& operator=(const atomic&) volatile = delete;
+
+	// Store
+	void store(T desired, memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		__atomic_store_n(&value_, desired, static_cast<int>(order));
+	}
+
+	void store(T desired, memory_order order = memory_order_seq_cst) noexcept {
+		__atomic_store_n(&value_, desired, static_cast<int>(order));
+	}
+
+	// Load
+	T load(memory_order order = memory_order_seq_cst) const volatile noexcept {
+		return __atomic_load_n(&value_, static_cast<int>(order));
+	}
+
+	T load(memory_order order = memory_order_seq_cst) const noexcept {
+		return __atomic_load_n(&value_, static_cast<int>(order));
+	}
+
+	// Conversion operator
+	operator T() const volatile noexcept { return load(); }
+	operator T() const noexcept { return load(); }
+
+	// Assignment
+	T operator=(T desired) volatile noexcept { store(desired); return desired; }
+	T operator=(T desired) noexcept { store(desired); return desired; }
+
+	// Exchange
+	T exchange(T desired, memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		return __atomic_exchange_n(&value_, desired, static_cast<int>(order));
+	}
+
+	T exchange(T desired, memory_order order = memory_order_seq_cst) noexcept {
+		return __atomic_exchange_n(&value_, desired, static_cast<int>(order));
+	}
+
+	// Compare-exchange
+	bool compare_exchange_weak(T& expected, T desired,
+			memory_order success, memory_order failure) volatile noexcept {
+		return __atomic_compare_exchange_n(&value_, &expected, desired,
+			true, static_cast<int>(success), static_cast<int>(failure));
+	}
+
+	bool compare_exchange_weak(T& expected, T desired,
+			memory_order success, memory_order failure) noexcept {
+		return __atomic_compare_exchange_n(&value_, &expected, desired,
+			true, static_cast<int>(success), static_cast<int>(failure));
+	}
+
+	bool compare_exchange_weak(T& expected, T desired,
+			memory_order order = memory_order_seq_cst) volatile noexcept {
+		return compare_exchange_weak(expected, desired, order, order);
+	}
+
+	bool compare_exchange_weak(T& expected, T desired,
+			memory_order order = memory_order_seq_cst) noexcept {
+		return compare_exchange_weak(expected, desired, order, order);
+	}
+
+	bool compare_exchange_strong(T& expected, T desired,
+			memory_order success, memory_order failure) volatile noexcept {
+		return __atomic_compare_exchange_n(&value_, &expected, desired,
+			false, static_cast<int>(success), static_cast<int>(failure));
+	}
+
+	bool compare_exchange_strong(T& expected, T desired,
+			memory_order success, memory_order failure) noexcept {
+		return __atomic_compare_exchange_n(&value_, &expected, desired,
+			false, static_cast<int>(success), static_cast<int>(failure));
+	}
+
+	bool compare_exchange_strong(T& expected, T desired,
+			memory_order order = memory_order_seq_cst) volatile noexcept {
+		return compare_exchange_strong(expected, desired, order, order);
+	}
+
+	bool compare_exchange_strong(T& expected, T desired,
+			memory_order order = memory_order_seq_cst) noexcept {
+		return compare_exchange_strong(expected, desired, order, order);
+	}
+
+	// Fetch operations (only for integral and pointer types)
+	T fetch_add(T arg, memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		return __atomic_fetch_add(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_add(T arg, memory_order order = memory_order_seq_cst) noexcept {
+		return __atomic_fetch_add(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_sub(T arg, memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		return __atomic_fetch_sub(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_sub(T arg, memory_order order = memory_order_seq_cst) noexcept {
+		return __atomic_fetch_sub(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_and(T arg, memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		return __atomic_fetch_and(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_and(T arg, memory_order order = memory_order_seq_cst) noexcept {
+		return __atomic_fetch_and(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_or(T arg, memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		return __atomic_fetch_or(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_or(T arg, memory_order order = memory_order_seq_cst) noexcept {
+		return __atomic_fetch_or(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_xor(T arg, memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		return __atomic_fetch_xor(&value_, arg, static_cast<int>(order));
+	}
+
+	T fetch_xor(T arg, memory_order order = memory_order_seq_cst) noexcept {
+		return __atomic_fetch_xor(&value_, arg, static_cast<int>(order));
+	}
+
+	// Increment/decrement operators
+	T operator++() volatile noexcept { return fetch_add(T(1)) + T(1); }
+	T operator++() noexcept { return fetch_add(T(1)) + T(1); }
+	T operator++(int) volatile noexcept { return fetch_add(T(1)); }
+	T operator++(int) noexcept { return fetch_add(T(1)); }
+
+	T operator--() volatile noexcept { return fetch_sub(T(1)) - T(1); }
+	T operator--() noexcept { return fetch_sub(T(1)) - T(1); }
+	T operator--(int) volatile noexcept { return fetch_sub(T(1)); }
+	T operator--(int) noexcept { return fetch_sub(T(1)); }
+
+	// Compound assignment operators
+	T operator+=(T arg) volatile noexcept { return fetch_add(arg) + arg; }
+	T operator+=(T arg) noexcept { return fetch_add(arg) + arg; }
+	T operator-=(T arg) volatile noexcept { return fetch_sub(arg) - arg; }
+	T operator-=(T arg) noexcept { return fetch_sub(arg) - arg; }
+	T operator&=(T arg) volatile noexcept { return fetch_and(arg) & arg; }
+	T operator&=(T arg) noexcept { return fetch_and(arg) & arg; }
+	T operator|=(T arg) volatile noexcept { return fetch_or(arg) | arg; }
+	T operator|=(T arg) noexcept { return fetch_or(arg) | arg; }
+	T operator^=(T arg) volatile noexcept { return fetch_xor(arg) ^ arg; }
+	T operator^=(T arg) noexcept { return fetch_xor(arg) ^ arg; }
+
+	// is_lock_free
+	bool is_lock_free() const volatile noexcept {
+		return __atomic_is_lock_free(sizeof(T), &value_);
+	}
+
+	bool is_lock_free() const noexcept {
+		return __atomic_is_lock_free(sizeof(T), &value_);
+	}
+
+	static constexpr bool is_always_lock_free = __atomic_always_lock_free(sizeof(T), nullptr);
+};
+
+// =============================================================================
+// atomic_flag
+// =============================================================================
+
+struct atomic_flag {
+private:
+	bool value_;
+
+public:
+	atomic_flag() noexcept = default;
+	constexpr atomic_flag(bool initial) noexcept : value_(initial) {}
+
+	atomic_flag(const atomic_flag&) = delete;
+	atomic_flag& operator=(const atomic_flag&) = delete;
+	atomic_flag& operator=(const atomic_flag&) volatile = delete;
+
+	void clear(memory_order order = memory_order_seq_cst) volatile noexcept {
+		__atomic_clear(&value_, static_cast<int>(order));
+	}
+
+	void clear(memory_order order = memory_order_seq_cst) noexcept {
+		__atomic_clear(&value_, static_cast<int>(order));
+	}
+
+	bool test_and_set(memory_order order = memory_order_seq_cst)
+			volatile noexcept {
+		return __atomic_test_and_set(&value_, static_cast<int>(order));
+	}
+
+	bool test_and_set(memory_order order = memory_order_seq_cst) noexcept {
+		return __atomic_test_and_set(&value_, static_cast<int>(order));
+	}
+
+	// C++20: test()
+	bool test(memory_order order = memory_order_seq_cst) const volatile noexcept {
+		return __atomic_load_n(&value_, static_cast<int>(order));
+	}
+
+	bool test(memory_order order = memory_order_seq_cst) const noexcept {
+		return __atomic_load_n(&value_, static_cast<int>(order));
+	}
+
+	static constexpr bool is_always_lock_free = true;
+};
+
+#define ATOMIC_FLAG_INIT {false}
+
+// =============================================================================
+// Type Aliases
+// =============================================================================
+
+using atomic_bool = atomic<bool>;
+using atomic_char = atomic<char>;
+using atomic_schar = atomic<signed char>;
+using atomic_uchar = atomic<unsigned char>;
+using atomic_short = atomic<short>;
+using atomic_ushort = atomic<unsigned short>;
+using atomic_int = atomic<int>;
+using atomic_uint = atomic<unsigned int>;
+using atomic_long = atomic<long>;
+using atomic_ulong = atomic<unsigned long>;
+using atomic_llong = atomic<long long>;
+using atomic_ullong = atomic<unsigned long long>;
+
+// Fixed-width integer types (using GCC built-in types)
+using atomic_int8_t = atomic<__INT8_TYPE__>;
+using atomic_uint8_t = atomic<__UINT8_TYPE__>;
+using atomic_int16_t = atomic<__INT16_TYPE__>;
+using atomic_uint16_t = atomic<__UINT16_TYPE__>;
+using atomic_int32_t = atomic<__INT32_TYPE__>;
+using atomic_uint32_t = atomic<__UINT32_TYPE__>;
+using atomic_int64_t = atomic<__INT64_TYPE__>;
+using atomic_uint64_t = atomic<__UINT64_TYPE__>;
+
+using atomic_intptr_t = atomic<__INTPTR_TYPE__>;
+using atomic_uintptr_t = atomic<__UINTPTR_TYPE__>;
+using atomic_size_t = atomic<__SIZE_TYPE__>;
+using atomic_ptrdiff_t = atomic<__PTRDIFF_TYPE__>;
+
+using atomic_intmax_t = atomic<__INTMAX_TYPE__>;
+using atomic_uintmax_t = atomic<__UINTMAX_TYPE__>;
+
+// =============================================================================
+// Free Functions
+// =============================================================================
+
+template<typename T>
+inline T atomic_load(const atomic<T>* obj) noexcept {
+	return obj->load();
+}
+
+template<typename T>
+inline T atomic_load(const volatile atomic<T>* obj) noexcept {
+	return obj->load();
+}
+
+template<typename T>
+inline T atomic_load_explicit(const atomic<T>* obj, memory_order order) noexcept {
+	return obj->load(order);
+}
+
+template<typename T>
+inline T atomic_load_explicit(const volatile atomic<T>* obj, memory_order order) noexcept {
+	return obj->load(order);
+}
+
+template<typename T>
+inline void atomic_store(atomic<T>* obj, T desired) noexcept {
+	obj->store(desired);
+}
+
+template<typename T>
+inline void atomic_store(volatile atomic<T>* obj, T desired) noexcept {
+	obj->store(desired);
+}
+
+template<typename T>
+inline void atomic_store_explicit(atomic<T>* obj, T desired, memory_order order) noexcept {
+	obj->store(desired, order);
+}
+
+template<typename T>
+inline void atomic_store_explicit(volatile atomic<T>* obj, T desired, memory_order order) noexcept {
+	obj->store(desired, order);
+}
+
+template<typename T>
+inline T atomic_exchange(atomic<T>* obj, T desired) noexcept {
+	return obj->exchange(desired);
+}
+
+template<typename T>
+inline T atomic_exchange(volatile atomic<T>* obj, T desired) noexcept {
+	return obj->exchange(desired);
+}
+
+template<typename T>
+inline T atomic_exchange_explicit(atomic<T>* obj, T desired, memory_order order) noexcept {
+	return obj->exchange(desired, order);
+}
+
+template<typename T>
+inline T atomic_exchange_explicit(volatile atomic<T>* obj, T desired, memory_order order) noexcept {
+	return obj->exchange(desired, order);
+}
+
+template<typename T>
+inline bool atomic_compare_exchange_weak(atomic<T>* obj, T* expected, T desired) noexcept {
+	return obj->compare_exchange_weak(*expected, desired);
+}
+
+template<typename T>
+inline bool atomic_compare_exchange_weak(volatile atomic<T>* obj, T* expected, T desired) noexcept {
+	return obj->compare_exchange_weak(*expected, desired);
+}
+
+template<typename T>
+inline bool atomic_compare_exchange_strong(atomic<T>* obj, T* expected, T desired) noexcept {
+	return obj->compare_exchange_strong(*expected, desired);
+}
+
+template<typename T>
+inline bool atomic_compare_exchange_strong(volatile atomic<T>* obj, T* expected, T desired) noexcept {
+	return obj->compare_exchange_strong(*expected, desired);
+}
+
+template<typename T>
+inline T atomic_fetch_add(atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_add(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_add(volatile atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_add(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_sub(atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_sub(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_sub(volatile atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_sub(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_and(atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_and(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_and(volatile atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_and(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_or(atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_or(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_or(volatile atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_or(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_xor(atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_xor(arg);
+}
+
+template<typename T>
+inline T atomic_fetch_xor(volatile atomic<T>* obj, T arg) noexcept {
+	return obj->fetch_xor(arg);
+}
+
+// atomic_flag free functions
+inline bool atomic_flag_test_and_set(atomic_flag* obj) noexcept {
+	return obj->test_and_set();
+}
+
+inline bool atomic_flag_test_and_set(volatile atomic_flag* obj) noexcept {
+	return obj->test_and_set();
+}
+
+inline bool atomic_flag_test_and_set_explicit(atomic_flag* obj, memory_order order) noexcept {
+	return obj->test_and_set(order);
+}
+
+inline bool atomic_flag_test_and_set_explicit(volatile atomic_flag* obj, memory_order order) noexcept {
+	return obj->test_and_set(order);
+}
+
+inline void atomic_flag_clear(atomic_flag* obj) noexcept {
+	obj->clear();
+}
+
+inline void atomic_flag_clear(volatile atomic_flag* obj) noexcept {
+	obj->clear();
+}
+
+inline void atomic_flag_clear_explicit(atomic_flag* obj, memory_order order) noexcept {
+	obj->clear(order);
+}
+
+inline void atomic_flag_clear_explicit(volatile atomic_flag* obj, memory_order order) noexcept {
+	obj->clear(order);
+}
+
+// =============================================================================
+// kill_dependency (C++11)
+// =============================================================================
+
+template<typename T>
+inline T kill_dependency(T y) noexcept {
+	return y;
+}
+
+}  // namespace std
+
+// Restore the kernel's 'inline' macro definition
+#ifdef __KERNEL__
+#pragma pop_macro("inline")
+#endif
+
+#endif  // MUL_STD_LINUX_KERNEL_ATOMIC_

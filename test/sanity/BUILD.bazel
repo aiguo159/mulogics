@@ -1,0 +1,16 @@
+#load("//tools:cpplint.bzl", "cpplint")
+load("//bld/bazel:cc_defs.bzl", "cc_binary", "cc_binary_hst", "cc_binary_3t", "cc_test", "cc_test_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_binary_3t(
+	name = "hello_world",
+	srcs = ["hello_world.c",],
+)
+
+cc_binary_3t(
+	name = "hello_world_pp",
+	srcs = ["hello_world.cpp",],
+)
+
+#cpplint()

@@ -1,0 +1,21 @@
+#load("//tools:cpplint.bzl", "cpplint")
+
+load("//bld/bazel:cc_defs.bzl",
+	"cc_binary_fst", "cc_binary_hst", "cc_binary_3t",
+	"cc_munit", "cc_munit_fst", "cc_munit_hst", "cc_munit_3t",
+	"cc_test_3t", "cc_gtest", "cc_gtest_3t")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_test_3t(
+    name = "st_link_test",
+    srcs = ["st_link_test.cpp",],
+	size = "small",
+)
+
+cc_binary_3t(
+    name = "pg_xp",
+    srcs = ["pg_xp.c",],
+)
+
+#cpplint()
